@@ -105,7 +105,7 @@ h1,h2,h3,h4{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height
  </div>
 </header>
 <div class="tabs"><nav id="tabs" aria-label="Seções">
- <a href="#roteiro" data-tab="roteiro">Roteiro</a><a href="#misterio" data-tab="misterio">Mistério</a><a href="#fotos" data-tab="fotos" hidden>Fotos</a><a href="#familia" data-tab="familia" hidden>Família</a>
+ <a href="#roteiro" data-tab="roteiro">Roteiro</a><a href="#misterio" data-tab="misterio">Mistério</a><a href="#fotos" data-tab="fotos">Fotos</a><a href="#familia" data-tab="familia">Família</a>
 </nav></div>
 <div class="note" id="note" hidden><p id="notetext"></p></div>
 
@@ -230,10 +230,20 @@ h1,h2,h3,h4{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height
 .empty{color:var(--mute);margin:24px 0}
 </style>
 <main class="view" id="v-fotos" hidden>
- <div class="ph-top"><h2>Fotos de todo mundo</h2><label class="btn primary" for="phin" id="phbtn">Postar fotos</label><input type="file" id="phin" accept="image/*" multiple hidden></div>
+<section class="box" id="mont" style="max-width:640px">
+ <h2>Fotomontagem da viagem</h2>
+ <p class="help">Escolha até 12 fotos do seu celular. O app monta uma imagem com o nome da viagem e o placar do grupo, pronta para salvar ou mandar no WhatsApp. As fotos não saem do seu celular.</p>
+ <div class="btnrow"><label class="btn primary" for="montin">Escolher fotos e montar</label></div>
+ <input type="file" id="montin" accept="image/*" multiple hidden>
+ <p class="help" id="montst" role="status"></p>
+ <img id="montimg" alt="Fotomontagem da viagem" hidden style="width:100%;border-radius:12px;margin-top:6px;display:block">
+ <div class="btnrow" id="montacts" hidden><button class="btn primary" type="button" id="montshare">Compartilhar</button><a class="btn" id="montdl" download="Ae-Natalina-fotomontagem.jpg">Baixar imagem</a><label class="btn" for="montin">Trocar fotos</label></div>
+</section>
+<div hidden> <div class="ph-top"><h2>Fotos de todo mundo</h2><label class="btn primary" for="phin" id="phbtn">Postar fotos</label><input type="file" id="phin" accept="image/*" multiple hidden></div>
  <p class="help" id="phstatus"></p>
  <div class="ph-filter" id="phfilter"></div>
  <div id="phlist"></div>
+</div>
 </main>
 
 <style>
@@ -273,7 +283,7 @@ h1,h2,h3,h4{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height
  <div class="fam">
   <section class="box"><h2>Quem vai</h2><p class="help">Os nomes aparecem nos gastos e na lista de mala.</p><div class="people" id="people"></div>
    <form class="addrow" id="pform"><input id="pname" placeholder="Nome" autocomplete="off" aria-label="Nome de quem vai"><button class="btn dark" type="submit">Adicionar</button></form></section>
-  <section class="box"><h2>Documentos</h2><p class="help">Uma lista por família: marquem cada item quando estiver pronto para todos da família.</p>
+  <section class="box"><h2>Documentos</h2><p class="help">Uma lista por família: marquem cada item quando estiver pronto para todos da família. As marcações ficam salvas neste celular.</p>
    <h3 class="sub3">O que é preciso para entrar na Espanha</h3><p class="help" id="reqinfo"></p>
    <div id="reqlist"></div>
    <div hidden><h3 class="sub3">Outros documentos úteis</h3>
@@ -285,7 +295,7 @@ h1,h2,h3,h4{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height
    <ul class="pk" id="pklist"></ul>
    <form class="addrow" id="pkform"><input id="pkt" placeholder="Item, ex.: adaptador de tomada" autocomplete="off" aria-label="Novo item"><select id="pkwho" aria-label="De quem"></select><button class="btn dark" type="submit">+</button></form>
    <div id="pkseed"></div></section>
-  <section class="box"><h2>Gastos divididos</h2><p class="help">Cada gasto é dividido igualmente entre quem você marcar.</p>
+  <section class="box"><h2>Gastos divididos</h2><p class="help">Cada gasto é dividido igualmente entre quem você marcar. Nesta versão, tudo fica salvo só neste celular: combinem que uma pessoa lança todos os gastos do grupo.</p>
    <div id="balances"></div>
    <form id="exform" style="margin-top:14px">
     <label class="f">O que foi<input id="exd" placeholder="Ex.: jantar em Segóvia" autocomplete="off"></label>
@@ -682,7 +692,7 @@ function renderFamily(){
  const opts='<option value="">Todos</option>'+people.map(p=>'<option>'+esc(p)+'</option>').join('');
  renderReq();renderList('packing','pk');renderList('docs','dc');
  const ep=$('#exp'),epv=ep.value;ep.innerHTML=people.map(p=>'<option>'+esc(p)+'</option>').join('')||'<option value="">Adicione quem vai primeiro</option>';if(people.includes(epv))ep.value=epv;
- const prev=new Set($$('#exsplit input:checked').map(i=>i.value));const fresh=!$('#exsplit').children.length;
+ const prev=new Set($$('#exsplit input:checked').map(i=>i.value));const fresh=!$('#exsplit input');
  $('#exsplit').innerHTML=people.map(p=>'<label><input type="checkbox" value="'+esc(p)+'"'+(fresh||prev.has(p)?' checked':'')+'> '+esc(p)+'</label>').join('')||'<span class="help">Adicione as pessoas em Quem vai.</span>';
  const ex=expenses.slice().sort((a,b)=>(b.at||0)-(a.at||0));
  $('#exlist').innerHTML=ex.map(x=>'<tr><td><strong>'+esc(x.desc)+'</strong><br><span class="help">'+esc(x.paidBy)+' pagou · dividido por '+(x.split||[]).length+'</span></td><td class="amt">'+fmtMoney(+x.amount||0,x.cur)+'</td><td style="width:40px"><button type="button" class="del" data-act="exdel" data-id="'+esc(x.id)+'" aria-label="Apagar gasto" style="border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;width:36px;height:36px">×</button></td></tr>').join('');
@@ -766,8 +776,15 @@ setInterval(renderCover,60000);
 
 /* ---------- dados compartilhados ---------- */
 function rerender(){renderTab();if(ui.form&&!$('#scrim').hidden&&(ui.form.kind==='visit'||ui.form.kind==='photo'))openSheet()}
+function LDB(){const K=KEY+':ldb';let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){st={}}
+ if(!st['family/people'])st['family/people']={names:['Pablo','Denise','Dani','Pedro','Denia','Ramon','Laura','Miguel']};
+ const subs=[],cp=x=>JSON.parse(JSON.stringify(x)),save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}},fire=()=>setTimeout(()=>subs.forEach(f=>f()));
+ const sd=p=>({exists:p in st,data:()=>cp(st[p])});
+ const sc=c=>({docs:Object.keys(st).filter(k=>k.indexOf(c+'/')===0&&k.indexOf('/',c.length+1)<0).map(k=>({id:k.slice(c.length+1),data:()=>cp(st[k])}))});
+ return {doc:p=>({set:d=>{st[p]=cp(d);save();fire();return Promise.resolve()},delete:()=>{delete st[p];save();fire();return Promise.resolve()},onSnapshot:cb=>{const f=()=>cb(sd(p));subs.push(f);setTimeout(f);return()=>{}}}),
+  collection:c=>({add:d=>{const id=uid();st[c+'/'+id]=cp(d);save();fire();return Promise.resolve({id})},onSnapshot:cb=>{const f=()=>cb(sc(c));subs.push(f);setTimeout(f);return()=>{}}})}}
 async function connect(){
- if(!window.claude||typeof window.claude.use!=='function'){note('');return}
+ if(!window.claude||typeof window.claude.use!=='function'){db=LDB()}
  try{[db,user,assets]=await Promise.all([window.claude.use('db').catch(()=>null),window.claude.use('user').catch(()=>null),window.claude.use('assets').catch(()=>null)])}catch(e){}
  if(user){try{me=(typeof user.id==='function'?await user.id():'')||''}catch(e){}try{canEdit=!!(await user.canEdit())}catch(e){}}
  if(!db){note('Entre com a sua conta Claude para marcar missões, postar fotos e lançar gastos junto com a família.');rerender();return}
@@ -795,6 +812,42 @@ try{$('#rname').value=localStorage.getItem(KEY+':name')||''}catch(e){}
 setTab(location.hash.slice(1)||'roteiro');
 connect();
 }
+</script>
+<script>
+(function(){
+const W=1080,Hh=1350,HEAD=250,FOOT=130,PAD=28,GAP=12,KEY='roteiro-espanha-2026-v2';
+const $=s=>document.querySelector(s),st=t=>{$('#montst').textContent=t};
+function stats(){let v={},g={};try{const l=JSON.parse(localStorage.getItem(KEY)||'{}')||{};v=l.visits||{};g=l.game||{}}catch(e){}
+ let pl=0,ms=0;Object.values(v).forEach(x=>{if(x&&x.done)pl++;(x&&x.m||[]).forEach(b=>{if(b)ms++})});return {pl,ms,fin:!!g.final}}
+async function load(f){try{return await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){}
+ return await new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u})}
+function cover(c,img,x,y,w,h){const iw=img.width,ih=img.height,k=Math.max(w/iw,h/ih),sw=w/k,sh=h/k;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h);c.restore()}
+function sun(c,x,y,r){c.save();c.strokeStyle='#F5B800';c.lineWidth=r*.12;c.lineCap='round';for(let i=0;i<12;i++){const a=i*Math.PI/6;c.beginPath();c.moveTo(x+Math.cos(a)*r*1.18,y+Math.sin(a)*r*1.18);c.lineTo(x+Math.cos(a)*r*1.42,y+Math.sin(a)*r*1.42);c.stroke()}
+ c.fillStyle='#F5B800';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(x,y,r*.72,0,7);c.fill();
+ c.strokeStyle='#1B1A2E';c.lineWidth=r*.1;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-r*.55);c.stroke();c.strokeStyle='#C8102E';c.lineWidth=r*.06;c.beginPath();c.moveTo(x,y);c.lineTo(x-r*.06,y-r*.62);c.stroke();
+ c.fillStyle='#1B1A2E';c.beginPath();c.arc(x,y,r*.09,0,7);c.fill();c.restore()}
+async function build(files){files=files.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name)).slice(0,12);if(!files.length){st('Nenhuma foto escolhida.');return}
+ try{await document.fonts.ready}catch(e){}
+ const cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const c=cv.getContext('2d');
+ c.fillStyle='#FFFFFF';c.fillRect(0,0,W,Hh);c.fillStyle='#C8102E';c.fillRect(0,0,W,HEAD);c.fillStyle='#F5B800';c.fillRect(0,HEAD-8,W,8);
+ const F="'Barlow Condensed','Arial Narrow',sans-serif";
+ c.fillStyle='#fff';c.font='800 104px '+F;c.textBaseline='alphabetic';c.fillText('Aê Natalina!',PAD+8,128);
+ c.font='600 36px '+F;c.globalAlpha=.95;c.fillText('Madri · Segóvia · Valência · Dénia',PAD+10,180);c.fillText('25 de dezembro de 2026 a 2 de janeiro de 2027',PAD+10,222);c.globalAlpha=1;
+ sun(c,W-130,122,62);
+ const n=files.length,cols=n<=2?1:n<=4?2:n<=9?3:4,rows=Math.ceil(n/cols),top=HEAD+PAD,bot=Hh-FOOT-PAD,ah=bot-top,aw=W-2*PAD,rh=(ah-GAP*(rows-1))/rows;
+ let k=0;for(let r=0;r<rows;r++){const inRow=r===rows-1?n-cols*(rows-1):cols,cw=(aw-GAP*(inRow-1))/inRow;
+  for(let q=0;q<inRow;q++,k++){st('Montando '+(k+1)+' de '+n+'…');let img;try{img=await load(files[k])}catch(e){img=null}
+   const x=PAD+q*(cw+GAP),y=top+r*(rh+GAP);if(img){cover(c,img,x,y,cw,rh);if(img.close)img.close()}else{c.fillStyle='#F3F1EC';c.fillRect(x,y,cw,rh)}}}
+ const s=stats();c.fillStyle='#1B1A2E';c.fillRect(0,Hh-FOOT,W,FOOT);c.fillStyle='#F5B800';c.font='700 40px '+F;
+ const line=[s.pl?s.pl+(s.pl===1?' lugar visitado':' lugares visitados'):'',s.ms?s.ms+(s.ms===1?' missão':' missões'):'',s.fin?'Mistério resolvido!':'Feliz 2027!'].filter(Boolean).join('   ·   ');
+ c.textAlign='center';c.fillText(line,W/2,Hh-FOOT/2+14);c.textAlign='left';
+ const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));if(!blob){st('Não deu para montar a imagem.');return}
+ const url=URL.createObjectURL(blob),im=$('#montimg');im.src=url;im.hidden=false;$('#montdl').href=url;$('#montacts').hidden=false;st('Pronto! Salve ou compartilhe.');
+ const file=new File([blob],'Ae-Natalina-fotomontagem.jpg',{type:'image/jpeg'});
+ $('#montshare').onclick=async()=>{try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Aê Natalina!'})}else{$('#montdl').click()}}catch(e){}};
+}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='montin'&&e.target.files&&e.target.files.length){const fs=Array.from(e.target.files);e.target.value='';st('Montando…');build(fs).catch(()=>st('Não deu para montar. Tente com menos fotos.'))}});
+})();
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));</script>
 </body>
