@@ -686,7 +686,7 @@ const REQ=[
 ];
 const FAM=[{k:'f1',n:'Pablo e Denise',m:['Pablo','Denise']},{k:'f2',n:'Dani e Pedro',m:['Dani','Pedro']},{k:'f3',n:'Denia, Ramon, Laura e Miguel',m:['Denia','Ramon','Laura','Miguel']}];
 const DSEED=['Cópia do passaporte no celular e no e-mail','Bilhetes de trem: AVANT Segóvia e AVE Valência','Contatos de emergência anotados no papel','Menores: cópia da certidão de nascimento'];
-const SEED=['Passaporte de cada um','Cartão do seguro-viagem','Bilhetes de trem impressos ou no celular','Adaptador de tomada europeia','Carregadores e power bank','Casaco grosso, gorro e luvas','Tênis confortável para caminhar','Remédios de uso pessoal','Cartão internacional e um pouco de euro em espécie','Doze uvas para o dia 31','Garrafinha de água','Mochila pequena com zíper'];
+const SEED=["Passaporte de cada um", "Cartão do seguro-viagem", "Bilhetes de trem impressos ou no celular", "Cartão internacional (físico ou no celular)", "Adaptador de tomada europeia", "Carregadores e power bank", "Remédios de uso pessoal", "Casaco grosso, gorro e luvas", "Blusa térmica", "Calça térmica", "Blusa corta-vento", "Tênis confortável para caminhar", "Mochila pequena com zíper", "Garrafinha de água"];
 function renderFamily(){
  $('#people').innerHTML=people.length?people.map((p,i)=>'<span class="pp">'+esc(p)+'<button type="button" data-act="rmperson" data-i="'+i+'" aria-label="Tirar '+esc(p)+'">×</button></span>').join(''):'<span class="help">Ninguém na lista ainda.</span>';
  const opts='<option value="">Todos</option>'+people.map(p=>'<option>'+esc(p)+'</option>').join('');
@@ -778,6 +778,7 @@ setInterval(renderCover,60000);
 function rerender(){renderTab();if(ui.form&&!$('#scrim').hidden&&(ui.form.kind==='visit'||ui.form.kind==='photo'))openSheet()}
 function LDB(){const K=KEY+':ldb';let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){st={}}
  if(!st['family/people'])st['family/people']={names:['Pablo','Denise','Dani','Pedro','Denia','Ramon','Laura','Miguel']};
+ if(!st['_seed/packing']){if(!Object.keys(st).some(k=>k.indexOf('packing/')===0)){const L=["Passaporte de cada um", "Cartão do seguro-viagem", "Bilhetes de trem impressos ou no celular", "Cartão internacional (físico ou no celular)", "Adaptador de tomada europeia", "Carregadores e power bank", "Remédios de uso pessoal", "Casaco grosso, gorro e luvas", "Blusa térmica", "Calça térmica", "Blusa corta-vento", "Tênis confortável para caminhar", "Mochila pequena com zíper", "Garrafinha de água"];L.forEach((t,i)=>{st['packing/s'+i]={t,who:'',done:false,at:1796931848000+i,by:''}})}st['_seed/packing']={v:1};try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
  const subs=[],cp=x=>JSON.parse(JSON.stringify(x)),save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}},fire=()=>setTimeout(()=>subs.forEach(f=>f()));
  const sd=p=>({exists:p in st,data:()=>cp(st[p])});
  const sc=c=>({docs:Object.keys(st).filter(k=>k.indexOf(c+'/')===0&&k.indexOf('/',c.length+1)<0).map(k=>({id:k.slice(c.length+1),data:()=>cp(st[k])}))});
